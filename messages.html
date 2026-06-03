@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Message Generator</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    padding:20px;
+    background:#111;
+    color:white;
+}
+
+textarea{
+    width:100%;
+    height:180px;
+    font-size:18px;
+    padding:10px;
+    box-sizing:border-box;
+}
+
+button{
+    width:100%;
+    padding:15px;
+    margin-top:10px;
+    font-size:18px;
+}
+
+#stats{
+    margin-top:15px;
+    font-size:16px;
+}
+</style>
+</head>
+<body>
+
+<h2>Random Message Generator</h2>
+
+<textarea id="messageBox" readonly></textarea>
+
+<button onclick="copyAndNext()">
+Copy & Next
+</button>
+
+<button onclick="resetMessages()">
+Reset
+</button>
+
+<div id="stats"></div>
+
+<script>
+
+// PUT YOUR MESSAGES HERE
+const messages = [
+
+"Message 1",
+"Message 2",
+"Message 3",
+"Message 4",
+"Message 5"
+
+];
+
+let used = JSON.parse(localStorage.getItem("usedMessages")) || [];
+
+function getRandomMessage() {
+
+    if (used.length >= messages.length) {
+        document.getElementById("messageBox").value =
+        "All messages used.";
+        updateStats();
+        return;
+    }
+
+    let available = [];
+
+    for(let i=0;i<messages.length;i++){
+        if(!used.includes(i)){
+            available.push(i);
+        }
+    }
+
+    let randomIndex =
+    available[Math.floor(Math.random() * available.length)];
+
+    document.getElementById("messageBox").value =
+    messages[randomIndex];
+
+    document.getElementById("messageBox").dataset.index =
+    randomIndex;
+}
+
+async function copyAndNext() {
+
+    let box =
+    document.getElementById("messageBox");
+
+    await navigator.clipboard.writeText(box.value);
+
+    let index =
+    Number(box.dataset.index);
+
+    if(!used.includes(index)){
+        used.push(index);
+
+        localStorage.setItem(
+            "usedMessages",
+            JSON.stringify(used)
+        );
+    }
+
+    updateStats();
+
+    setTimeout(() => {
+        getRandomMessage();
+    }, 100);
+}
+
+function updateStats() {
+
+    document.getElementById("stats").innerHTML =
+    `Used: ${used.length} / ${messages.length}<br>
+     Remaining: ${messages.length-used.length}`;
+}
+
+function resetMessages() {
+
+    used = [];
+
+    localStorage.removeItem("usedMessages");
+
+    getRandomMessage();
+
+    updateStats();
+}
+
+getRandomMessage();
+updateStats();
+
+</script>
+
+</body>
+</html>
